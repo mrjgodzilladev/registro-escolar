@@ -1,0 +1,22 @@
+name: Verificações
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test:e2e
+        env:
+          CHROMIUM_BIN: /usr/bin/google-chrome
+      - run: docker compose config --quiet
+        env:
+          PUBLIC_ORIGIN: https://ocorrencias.example
+      - run: docker build -t registro-escolar:ci .

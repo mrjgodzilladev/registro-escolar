@@ -1,0 +1,30 @@
+services:
+  registro:
+    build: .
+    init: true
+    restart: unless-stopped
+    environment:
+      DB_PATH: ${DB_PATH_CONTAINER:-/var/lib/registro/registro.sqlite}
+      APP_ORIGIN: ${PUBLIC_ORIGIN:?Configure PUBLIC_ORIGIN com a origem HTTPS}
+      SESSION_IDLE_MIN: ${SESSION_IDLE_MIN:-30}
+      SESSION_MAX_MIN: ${SESSION_MAX_MIN:-600}
+    ports:
+      - "127.0.0.1:${REGISTRO_PORT:-3000}:3000"
+    volumes:
+      - dados:/var/lib/registro
+      - backups:/var/lib/backups
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: ${REGISTRO_MEMORY:-384m}
+    cpus: ${REGISTRO_CPUS:-1.0}
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 4s
+      retries: 3
+      start_period: 10s
+volumes:
+  dados:
+  backups:
